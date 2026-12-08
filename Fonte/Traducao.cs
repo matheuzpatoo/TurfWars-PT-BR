@@ -8,8 +8,9 @@ using System.Runtime.CompilerServices;
 using HarmonyLib;
 using MelonLoader;
 using UnityEngine;
+using UnityEngine.UI;
 
-[assembly: MelonInfo(typeof(TurfWarsTraducao.TraducaoMod), "TurfWars PT-BR - By MatheuzPatoo", "1.0.0", "MatheuzPatoo")]
+[assembly: MelonInfo(typeof(TurfWarsTraducao.TraducaoMod), "TurfWars PT-BR - By MatheuzPatoo", "1.0.1", "MatheuzPatoo")]
 [assembly: MelonGame("TVGS", "Schedule I")]
 
 namespace TurfWarsTraducao
@@ -22,6 +23,8 @@ namespace TurfWarsTraducao
         private static readonly Dictionary<string, string> Textos = new(StringComparer.Ordinal);
         private static MelonPreferences_Entry<Idioma> idioma;
         private static MethodInfo build;
+        private static FieldInfo instanciaApp, imagemIcone;
+        private float proximaAtualizacaoIcone;
         private static TraducaoMod mod;
         private bool pendente;
         private static readonly ConditionalWeakTable<object, PainelTraduzido> Paineis = new();
@@ -42,9 +45,14 @@ namespace TurfWarsTraducao
 
         public override void OnUpdate()
         {
-            if (!pendente) return;
-            pendente = false;
-            Aplicar();
+            if (pendente)
+            {
+                pendente = false;
+                Aplicar();
+            }
+            if (instanciaApp == null || imagemIcone == null || Time.unscaledTime < proximaAtualizacaoIcone) return;
+            proximaAtualizacaoIcone = Time.unscaledTime + 0.25f;
+            AtualizarIcone();
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
@@ -94,6 +102,10 @@ namespace TurfWarsTraducao
                 HarmonyInstance.Patch(build, prefix: new HarmonyMethod(typeof(TraducaoMod), nameof(AntesDeCriarPainel)),
                     postfix: new HarmonyMethod(typeof(TraducaoMod), nameof(DepoisDeCriarPainel)));
                 HarmonyInstance.Patch(fill, prefix: new HarmonyMethod(typeof(TraducaoMod), nameof(AtualizarIdioma)));
+                instanciaApp = tipo.GetField("_instance", BindingFlags.Static | BindingFlags.NonPublic);
+                imagemIcone = typeof(S1API.PhoneApp.PhoneApp).GetField("_iconImage", flags);
+                if (instanciaApp == null || imagemIcone == null)
+                    LoggerInstance.Warning("A legenda do ícone não pôde ser vinculada ao S1API.");
                 LoggerInstance.Msg($"Tradução aplicada a {quantidade} métodos do TurfWars original.");
             }
             catch (Exception ex)
@@ -125,7 +137,7 @@ namespace TurfWarsTraducao
                 string traducao;
                 if (literal == "Turf" && __originalMethod.DeclaringType.Name == "TurfApp" &&
                     (__originalMethod.Name == "get_AppTitle" || __originalMethod.Name == "get_IconLabel"))
-                    traducao = "Território";
+                    traducao = "Territórios";
                 else if (literal == "Rename" && __originalMethod.Name == "BuildCrew" && ++rename == 2)
                     traducao = "Renomear";
                 else if (literal == "Turf" || (literal == "Turf Wars" && __originalMethod.Name != "Build") ||
@@ -141,6 +153,20 @@ namespace TurfWarsTraducao
                 yield return new CodeInstruction(OpCodes.Ldstr, traducao);
                 yield return chamada;
             }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void AtualizarIcone()
+        {
+            var app = instanciaApp.GetValue(null);
+            if (app == null || !(imagemIcone.GetValue(app) is Image image) || image == null) return;
+            var mask = image.transform.parent;
+            if (mask == null || mask.parent == null) return;
+            var label = mask.parent.Find("Label");
+            if (label == null) return;
+            var text = label.GetComponent<Text>();
+            string nome = Traduzir("Turf", "Territórios");
+            if (text != null && text.text != nome) text.text = nome;
         }
 
         private static void AntesDeCriarPainel(GameObject __0, out int __state) =>
