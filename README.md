@@ -1,5 +1,7 @@
 # TurfWars PT-BR
 
+**Versão atual (`main`): 1.0.1 — Tradução PT-BR.** Atualiza a legenda do app no celular ao alternar o idioma entre PT-BR e inglês.
+
 Complemento de tradução para o **TurfWars 1.4.4 IL2CPP** da Wood Studios, para Schedule I. A tradução é aplicada em memória e a DLL original permanece intacta.
 
 ## Instalação
