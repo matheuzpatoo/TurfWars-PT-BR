@@ -5,8 +5,8 @@ Complemento de tradução para o **TurfWars 1.4.4 IL2CPP** da Wood Studios, para
 ## Instalação
 
 1. Instale o TurfWars original da Wood Studios e suas dependências.
-2. Baixe o [pacote da tradução 1.0.0](./TurfWars-Traducao-1.0.0.zip).
-3. Com o jogo fechado, copie `MatheuzPatoo.TurfWars.Traducao.dll` do ZIP para a pasta `Mods`, ao lado da DLL original.
-4. O idioma padrão é português brasileiro. Para alternar para inglês, abra **Mods → TurfWars PT-BR → Idioma / Language** com o Mod Settings instalado.
+2. Baixe [MatheuzPatoo.TurfWars.Traducao.dll](./Mods/MatheuzPatoo.TurfWars.Traducao.dll?raw=true).
+3. Com o jogo fechado, coloque a DLL da tradução na pasta `Mods`, ao lado da DLL original.
+4. O idioma padrão é português brasileiro. Com o Mod Settings instalado, abra **Mods → TurfWars PT-BR → Idioma / Language** para alternar para inglês.
 
-O pacote contém apenas a tradução e as instruções de instalação. O mod original é necessário e deve ser obtido separadamente.
+O código-fonte e os arquivos de tradução estão na pasta [Fonte](./Fonte).
